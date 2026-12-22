@@ -1,25 +1,155 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OD Sync — C&R Studio</title>
-<style>body{font-family:system-ui,sans-serif;max-width:760px;margin:2rem auto;padding:0 1rem;line-height:1.7;color:#222}h1{font-size:1.6rem}</style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C&R Studio — OD Sync</title>
+<meta name="description" content="OD Sync：用你自己的 Google Drive / OneDrive，同步 Obsidian 筆記庫到每一台裝置。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07030d; --ink:#fdf4ff; --muted:#c9b8dd;
+  --pink:#ff2e9a; --magenta:#e935c1; --violet:#9945ff; --teal:#14f1c5;
+  --glass:rgba(255,255,255,.045); --line:rgba(255,255,255,.11);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:"Noto Sans TC",sans-serif;overflow-x:hidden;line-height:1.7}
+::selection{background:var(--pink);color:#fff}
+/* 背景光暈與格線 */
+.aurora{position:fixed;inset:0;z-index:-2;overflow:hidden}
+.aurora::before,.aurora::after{content:"";position:absolute;border-radius:50%;filter:blur(110px);opacity:.55}
+.aurora::before{width:62vw;height:62vw;top:-24vw;right:-16vw;background:radial-gradient(circle at 35% 35%,#ff2e9a,#9945ff 62%,transparent 72%)}
+.aurora::after{width:52vw;height:52vw;bottom:-26vw;left:-14vw;background:radial-gradient(circle at 60% 40%,#e935c1,#14f1c5 78%,transparent 74%);opacity:.34}
+.grid{position:fixed;inset:0;z-index:-1;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:64px 64px;mask-image:radial-gradient(ellipse 90% 62% at 50% 0%,#000 30%,transparent 78%)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+nav{display:flex;align-items:center;justify-content:space-between;padding:26px 0}
+.logo{display:flex;align-items:center;gap:12px;font-family:"Space Grotesk",sans-serif;font-weight:700;letter-spacing:.14em;font-size:1.02rem}
+.logo .mark{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,var(--pink),var(--violet) 58%,var(--teal));box-shadow:0 0 26px rgba(255,46,154,.65);display:grid;place-items:center;color:#fff;font-size:1rem;letter-spacing:0}
+nav .links{display:flex;gap:30px;font-size:.94rem}
+nav a{color:var(--muted);text-decoration:none;transition:color .2s}
+nav a:hover{color:#fff}
+.hero{padding:84px 0 70px;text-align:center}
+.badge{display:inline-flex;align-items:center;gap:9px;padding:7px 16px;border:1px solid var(--line);border-radius:999px;background:var(--glass);backdrop-filter:blur(12px);font-size:.86rem;color:var(--muted)}
+.badge i{width:8px;height:8px;border-radius:50%;background:var(--teal);box-shadow:0 0 12px var(--teal)}
+h1{font-size:clamp(2.7rem,7.2vw,5.1rem);line-height:1.12;font-weight:900;letter-spacing:.01em;margin:30px 0 22px}
+.grad{background:linear-gradient(92deg,#ff2e9a 4%,#e935c1 34%,#9945ff 66%,#14f1c5 104%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{max-width:640px;margin:0 auto;color:var(--muted);font-size:1.13rem}
+.cta{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:42px}
+.btn{display:inline-block;padding:15px 34px;border-radius:999px;font-weight:700;text-decoration:none;font-size:1rem;transition:transform .18s,box-shadow .18s}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:linear-gradient(92deg,var(--pink),var(--violet));color:#fff;box-shadow:0 10px 38px rgba(255,46,154,.45)}
+.btn-primary:hover{box-shadow:0 14px 48px rgba(255,46,154,.65)}
+.btn-ghost{border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(12px);color:var(--ink)}
+/* 產品玻璃卡 */
+.showcase{margin:26px auto 10px;max-width:860px;border:1px solid var(--line);border-radius:26px;background:linear-gradient(160deg,rgba(255,46,154,.13),rgba(153,69,255,.08) 45%,rgba(20,241,197,.07));backdrop-filter:blur(18px);padding:38px 40px;box-shadow:0 30px 90px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.14);text-align:left}
+.showcase .row{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+.showcase h2{font-family:"Space Grotesk","Noto Sans TC",sans-serif;font-size:1.7rem;letter-spacing:.02em}
+.pill{font-size:.8rem;padding:5px 14px;border-radius:999px;border:1px solid rgba(255,46,154,.55);color:#ffb3dd;background:rgba(255,46,154,.12)}
+.flow{display:flex;align-items:center;gap:14px;margin-top:28px;flex-wrap:wrap}
+.node{flex:1;min-width:130px;text-align:center;padding:18px 10px;border:1px solid var(--line);border-radius:18px;background:rgba(7,3,13,.45)}
+.node b{display:block;font-size:1.02rem}
+.node span{color:var(--muted);font-size:.84rem}
+.arrow{color:var(--pink);font-size:1.35rem;text-shadow:0 0 14px rgba(255,46,154,.9)}
+section{padding:74px 0 8px}
+.kicker{color:var(--pink);font-weight:700;letter-spacing:.28em;font-size:.8rem;text-transform:uppercase}
+h2.sec{font-size:clamp(1.9rem,4.4vw,2.7rem);font-weight:900;margin:12px 0 14px}
+.sub{color:var(--muted);max-width:620px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:42px}
+.card{border:1px solid var(--line);border-radius:22px;background:var(--glass);backdrop-filter:blur(14px);padding:30px 28px;transition:transform .2s,border-color .2s}
+.card:hover{transform:translateY(-5px);border-color:rgba(255,46,154,.55)}
+.card .ic{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;font-size:1.35rem;background:linear-gradient(135deg,rgba(255,46,154,.28),rgba(153,69,255,.28));border:1px solid rgba(255,46,154,.4);margin-bottom:18px}
+.card h3{font-size:1.14rem;margin-bottom:9px}
+.card p{color:var(--muted);font-size:.95rem}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:42px;counter-reset:step}
+.step{position:relative;border:1px solid var(--line);border-radius:22px;padding:34px 28px 28px;background:linear-gradient(170deg,rgba(255,255,255,.05),transparent)}
+.step::before{counter-increment:step;content:"0" counter(step);font-family:"Space Grotesk",sans-serif;font-size:2.5rem;font-weight:700;background:linear-gradient(92deg,var(--pink),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent;display:block;margin-bottom:12px}
+.step h3{margin-bottom:8px;font-size:1.1rem}
+.step p{color:var(--muted);font-size:.95rem}
+code{font-family:"Space Grotesk",monospace;background:rgba(255,46,154,.14);border:1px solid rgba(255,46,154,.35);padding:1px 8px;border-radius:7px;font-size:.88em;color:#ffd3ec;word-break:break-all}
+.privacy{margin:80px 0 0;border:1px solid var(--line);border-radius:26px;padding:42px 44px;background:linear-gradient(140deg,rgba(20,241,197,.08),rgba(153,69,255,.09) 55%,rgba(255,46,154,.1));backdrop-filter:blur(16px)}
+.privacy p{color:var(--muted);max-width:720px;margin-top:10px}
+.privacy a{color:#ffb3dd}
+footer{margin-top:90px;border-top:1px solid var(--line);padding:36px 0 46px;display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:.9rem}
+footer a{color:var(--muted);text-decoration:none;margin-left:24px}
+footer a:hover{color:#fff}
+@media(max-width:820px){
+  .cards,.steps{grid-template-columns:1fr}
+  nav .links{display:none}
+  .hero{padding:52px 0 46px}
+  .showcase,.privacy{padding:30px 24px}
+  .arrow{transform:rotate(90deg)}
+  .flow{flex-direction:column}
+  .node{width:100%}
+}
+</style>
 </head>
 <body>
-<h1>OD Sync</h1>
-<p>把 Obsidian vault 同步到你自己的 Google Drive 或 OneDrive，多設備共用同一個庫。
-免費、無第三方伺服器、資料只存在你自己的雲端帳號。由 C&amp;R Studio 開發。</p>
-<ul>
-<li>Google Drive 一鍵登入：裝完按 Sign in、同意授權即可同步，不用建專案</li>
-<li>全量掃描 + SHA-256 三方比對，外部改檔抓得到，非空 vault 可直接接管</li>
-<li>交易式同步，crash 後自動續做，不遺失不覆蓋</li>
-<li>三方合併與衝突副本，副本不增肥</li>
-<li>輪詢 1~30 分鐘拉取，編輯後自動推送</li>
-</ul>
-<p>原始碼與安裝說明：
-<a href="https://github.com/nxrk1324/obsidian-gdrive-sync">GitHub — nxrk1324/obsidian-gdrive-sync</a></p>
-<p><a href="https://odsync.cnrstudio.cc/privacy.html">隱私權政策</a> ·
-<a href="https://odsync.cnrstudio.cc/terms.html">服務條款</a></p>
+<div class="aurora"></div><div class="grid"></div>
+<div class="wrap">
+  <nav>
+    <div class="logo"><span class="mark">C</span>C&amp;R&nbsp;STUDIO</div>
+    <div class="links">
+      <a href="#product">產品</a><a href="#features">功能</a><a href="#install">安裝</a><a href="#privacy">隱私</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <span class="badge"><i></i>cnrstudio.cc · 產品工作室</span>
+    <h1>你的筆記，<br><span class="grad">在每一台裝置上同步。</span></h1>
+    <p>OD Sync 用你自己的 Google Drive 或 OneDrive，把 Obsidian 筆記庫同步到電腦與手機。不經第三方伺服器，資料只在你和你的雲端之間。</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="#install">開始安裝</a>
+      <a class="btn btn-ghost" href="#features">看看功能</a>
+    </div>
+  </header>
+
+  <div class="showcase" id="product">
+    <div class="row"><h2>OD Sync</h2><span class="pill">Obsidian 社群外掛</span></div>
+    <div class="flow">
+      <div class="node"><b>電腦</b><span>Obsidian 桌面版</span></div>
+      <div class="arrow">⇄</div>
+      <div class="node"><b>你的雲端</b><span>Google Drive / OneDrive</span></div>
+      <div class="arrow">⇄</div>
+      <div class="node"><b>手機</b><span>iPhone / Android</span></div>
+    </div>
+  </div>
+
+  <section id="features">
+    <div class="kicker">Features</div>
+    <h2 class="sec">為多裝置筆記而生</h2>
+    <p class="sub">同一個筆記庫，走到哪寫到哪。同步引擎以內容雜湊比對三方狀態，衝突不亂蓋、刪除不亂刪。</p>
+    <div class="cards">
+      <div class="card"><div class="ic">⇄</div><h3>雙向同步</h3><p>開啟時拉取、編輯後自動推送，也可手動 Pull / Push / Sync，節奏由你決定。</p></div>
+      <div class="card"><div class="ic">⛨</div><h3>衝突保護</h3><p>不同段落自動合併；同行衝突保留衝突副本，絕不默默覆蓋你的文字。</p></div>
+      <div class="card"><div class="ic">☁</div><h3>你的雲端，你的資料</h3><p>Google Drive 與 OneDrive 雙支援，可雙備份。憑證只存本機，不經開發者伺服器。</p></div>
+      <div class="card"><div class="ic">↺</div><h3>中斷可續</h3><p>交易式同步日誌加上雜湊驗證，同步到一半斷線或當機，下次開啟自動接續。</p></div>
+      <div class="card"><div class="ic">▦</div><h3>大檔案分塊上傳</h3><p>附件分塊續傳，圖片與 PDF 再大也不怕傳到一半重來。</p></div>
+      <div class="card"><div class="ic">⚿</div><h3>最小權限</h3><p>Google 端只要求 <code>drive.file</code>：外掛只能看到自己建立的檔案，你的其他雲端檔案完全不可見。</p></div>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="kicker">Install</div>
+    <h2 class="sec">三步開始同步</h2>
+    <div class="steps">
+      <div class="step"><h3>安裝外掛</h3><p>Obsidian 設定 → 社群外掛 → 瀏覽，搜尋 <code>OD Sync</code> 安裝啟用。搶先版可用 BRAT 貼上 <code>nxrk1324/obsidian-gdrive-sync</code>。</p></div>
+      <div class="step"><h3>登入你的雲端</h3><p>在外掛設定按 Sign in，瀏覽器輸入代碼同意授權，token 自動保存，不用貼任何金鑰。</p></div>
+      <div class="step"><h3>每台裝置重複一次</h3><p>手機與其他電腦裝同一外掛、登入同一帳號、指向同一個雲端資料夾，筆記庫自動對齊。</p></div>
+    </div>
+  </section>
+
+  <div class="privacy" id="privacy">
+    <div class="kicker">Privacy</div>
+    <h2 class="sec">資料不經過我們</h2>
+    <p>OD Sync 沒有開發者伺服器。你的筆記只在你的裝置與你自己的 Google Drive / OneDrive 之間傳輸，登入憑證只存在本機。詳見 <a href="https://odsync.cnrstudio.cc/privacy.html">隱私政策</a> 與 <a href="https://odsync.cnrstudio.cc/terms.html">服務條款</a>。</p>
+  </div>
+
+  <footer>
+    <div>© 2026 C&R Studio · cnrstudio.cc</div>
+    <div><a href="#product">產品</a><a href="#install">安裝</a><a href="https://odsync.cnrstudio.cc/privacy.html">隱私政策</a><a href="https://odsync.cnrstudio.cc/terms.html">條款</a></div>
+  </footer>
+</div>
 </body>
 </html>
