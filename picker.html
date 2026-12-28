@@ -1,11 +1,12 @@
 <!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
-<title>OD Sync 共用授權 POC</title>
+<title>OD Sync 共用授權</title>
 <script src="https://accounts.google.com/gsi/client"></script>
 <script src="https://apis.google.com/js/api.js"></script>
 </head><body>
-<h1>OD Sync 共用授權（POC）</h1>
-<p>登入 B 帳號後，勾選 A 分享的同步檔按允許。</p>
+<h1>OD Sync 共用授權</h1>
+<p>登入後先確認顯示的 email 是你加入共用的帳號，再勾選對方分享的同步檔按允許。登錯帳號會擋下並警告。</p>
+<p id='who' style='font-weight:bold'></p>
 <button id="go">登入並選擇檔案</button>
 <pre id="out"></pre>
 <script>
@@ -22,11 +23,24 @@ gapi.load("picker", () => log("Picker 載入完成"));
 document.getElementById("go").onclick = () => {
   tokenClient = google.accounts.oauth2.initTokenClient({
     client_id: WEB_CLIENT_ID, scope: SCOPE,
-    callback: (resp) => {
+    callback: async (resp) => {
       if (resp.error) { log("登入失敗: " + resp.error); return; }
+      const params = new URLSearchParams(location.search);
+      const expect = params.get("expect") || "";
+      let email = "";
+      try {
+        const r = await fetch("https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)", { headers: { Authorization: "Bearer " + resp.access_token } });
+        email = (await r.json())?.user?.emailAddress || "";
+      } catch (e) {}
+      document.getElementById("who").textContent = "目前登入：" + (email || "無法取得 email");
+      if (expect && email && email.toLowerCase() !== expect.toLowerCase()) {
+        document.getElementById("who").style.color = "red";
+        log("警告：登錯帳號！預期 " + expect + "，目前 " + email + "。請切換帳號後重新登入，已擋下選擇。");
+        return;
+      }
       const view = new google.picker.DocsView()
         .setOwnedByMe(false)
-        .setQuery("od-sync-poc");
+        .setQuery(new URLSearchParams(location.search).get("q") || "od-sync-actor");
       const picker = new google.picker.PickerBuilder()
         .addView(view)
         .setOAuthToken(resp.access_token)
@@ -37,7 +51,7 @@ document.getElementById("go").onclick = () => {
           if (data.action === google.picker.Action.PICKED) {
             const ids = data.docs.map(d => d.id);
             log("已選檔案 ID: " + ids.join(","));
-            log("把上面 ID 貼回測試腳本 b-read 步驟。");
+            log("授權完成，回到 Obsidian 執行「共用：立即同步」。");
           } else if (data.action === google.picker.Action.CANCEL) {
             log("已取消");
           }
