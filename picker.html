@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<title>OD Sync 共用授權 POC</title>
+<script src="https://accounts.google.com/gsi/client"></script>
+<script src="https://apis.google.com/js/api.js"></script>
+</head><body>
+<h1>OD Sync 共用授權（POC）</h1>
+<p>登入 B 帳號後，勾選 A 分享的同步檔按允許。</p>
+<button id="go">登入並選擇檔案</button>
+<pre id="out"></pre>
+<script>
+// Fill after Kuo creates Web OAuth client + Picker API key in GCP project
+// mindful-baton-517912-b0. APP_ID = GCP project number (numeric).
+const WEB_CLIENT_ID = "1080283918784-u5k1032clav8hkfddll224rumfjl4bft.apps.googleusercontent.com";
+const API_KEY = "AIzaSyBpXqmV1-Ifmx2w6tDk13JugMh74jC8ySs";
+const APP_ID = "1080283918784";
+const SCOPE = "https://www.googleapis.com/auth/drive.file";
+const out = document.getElementById("out");
+let tokenClient;
+function log(m){ out.textContent += m + "\n"; }
+gapi.load("picker", () => log("Picker 載入完成"));
+document.getElementById("go").onclick = () => {
+  tokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: WEB_CLIENT_ID, scope: SCOPE,
+    callback: (resp) => {
+      if (resp.error) { log("登入失敗: " + resp.error); return; }
+      const view = new google.picker.DocsView()
+        .setOwnedByMe(false)
+        .setQuery("od-sync-poc");
+      const picker = new google.picker.PickerBuilder()
+        .addView(view)
+        .setOAuthToken(resp.access_token)
+        .setDeveloperKey(API_KEY)
+        .setAppId(APP_ID)
+        .setOrigin(window.location.origin)
+        .setCallback((data) => {
+          if (data.action === google.picker.Action.PICKED) {
+            const ids = data.docs.map(d => d.id);
+            log("已選檔案 ID: " + ids.join(","));
+            log("把上面 ID 貼回測試腳本 b-read 步驟。");
+          } else if (data.action === google.picker.Action.CANCEL) {
+            log("已取消");
+          }
+        }).build();
+      picker.setVisible(true);
+    }
+  });
+  tokenClient.requestAccessToken();
+};
+</script></body></html>
