@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>C&R Studio — OD Sync</title>
-<meta name="description" content="OD Sync：用你自己的 Google Drive / OneDrive，同步 Obsidian 筆記庫到每一台裝置。">
+<meta name="description" content="OD Sync 0.7.7：用你自己的 Google Drive，跨裝置、跨帳號共用同步 Obsidian 筆記。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -91,14 +91,14 @@ footer a:hover{color:#fff}
   <nav>
     <div class="logo"><span class="mark">C</span>C&amp;R&nbsp;STUDIO</div>
     <div class="links">
-      <a href="#product">產品</a><a href="#features">功能</a><a href="#install">安裝</a><a href="#privacy">隱私</a>
+      <a href="#product">產品</a><a href="#features">功能</a><a href="#install">安裝</a><a href="#privacy">隱私</a><a href="https://github.com/nxrk1324/obsidian-gdrive-sync/blob/main/docs/%E4%BD%BF%E7%94%A8%E8%AA%AA%E6%98%8E.md">使用說明</a>
     </div>
   </nav>
 
   <header class="hero">
     <span class="badge"><i></i>cnrstudio.cc · 產品工作室</span>
     <h1>你的筆記，<br><span class="grad">在每一台裝置上同步。</span></h1>
-    <p>OD Sync 用你自己的 Google Drive 或 OneDrive，把 Obsidian 筆記庫同步到電腦與手機。不經第三方伺服器，資料只在你和你的雲端之間。</p>
+    <p>OD Sync 用你自己的 Google Drive，把 Obsidian 筆記同步到每一台裝置，也能和不同帳號的人共用同一份筆記。不經第三方伺服器。</p>
     <div class="cta">
       <a class="btn btn-primary" href="#install">開始安裝</a>
       <a class="btn btn-ghost" href="#features">看看功能</a>
@@ -106,11 +106,11 @@ footer a:hover{color:#fff}
   </header>
 
   <div class="showcase" id="product">
-    <div class="row"><h2>OD Sync</h2><span class="pill">Obsidian 社群外掛</span></div>
+    <div class="row"><h2>OD Sync</h2><span class="pill">Obsidian 社群外掛 · v0.7.7</span></div>
     <div class="flow">
       <div class="node"><b>電腦</b><span>Obsidian 桌面版</span></div>
       <div class="arrow">⇄</div>
-      <div class="node"><b>你的雲端</b><span>Google Drive / OneDrive</span></div>
+      <div class="node"><b>你的雲端</b><span>Google Drive</span></div>
       <div class="arrow">⇄</div>
       <div class="node"><b>手機</b><span>iPhone / Android</span></div>
     </div>
@@ -118,14 +118,14 @@ footer a:hover{color:#fff}
 
   <section id="features">
     <div class="kicker">Features</div>
-    <h2 class="sec">為多裝置筆記而生</h2>
-    <p class="sub">同一個筆記庫，走到哪寫到哪。同步引擎以內容雜湊比對三方狀態，衝突不亂蓋、刪除不亂刪。</p>
+    <h2 class="sec">跨裝置，也跨帳號</h2>
+    <p class="sub">同一個筆記庫，走到哪寫到哪；家人或夥伴用不同 Google 帳號，也能共用同一份筆記。</p>
     <div class="cards">
       <div class="card"><div class="ic">⇄</div><h3>雙向同步</h3><p>開啟時拉取、編輯後自動推送，也可手動 Pull / Push / Sync，節奏由你決定。</p></div>
-      <div class="card"><div class="ic">⛨</div><h3>衝突保護</h3><p>不同段落自動合併；同行衝突保留衝突副本，絕不默默覆蓋你的文字。</p></div>
-      <div class="card"><div class="ic">☁</div><h3>你的雲端，你的資料</h3><p>Google Drive 與 OneDrive 雙支援，可雙備份。憑證只存本機，不經開發者伺服器。</p></div>
+      <div class="card"><div class="ic">⛨</div><h3>衝突保護</h3><p>不同段落自動合併；同行衝突保留副本。對方刪除先標記，你確認才刪，不默默覆蓋。</p></div>
+      <div class="card"><div class="ic">☁</div><h3>你的雲端，你的資料</h3><p>筆記只在你的裝置與你的 Google Drive 之間流動。憑證只存本機，不經開發者伺服器。</p></div>
       <div class="card"><div class="ic">↺</div><h3>中斷可續</h3><p>交易式同步日誌加上雜湊驗證，同步到一半斷線或當機，下次開啟自動接續。</p></div>
-      <div class="card"><div class="ic">▦</div><h3>大檔案分塊上傳</h3><p>附件分塊續傳，圖片與 PDF 再大也不怕傳到一半重來。</p></div>
+      <div class="card"><div class="ic">▦</div><h3>共用群組</h3><p>建立群組、傳邀請碼，對方加入後自動共用。一個群組一個同名資料夾，工作和家人互不干擾。圖片附件一併同步。</p></div>
       <div class="card"><div class="ic">⚿</div><h3>最小權限</h3><p>Google 端只要求 <code>drive.file</code>：外掛只能看到自己建立的檔案，你的其他雲端檔案完全不可見。</p></div>
     </div>
   </section>
@@ -136,19 +136,19 @@ footer a:hover{color:#fff}
     <div class="steps">
       <div class="step"><h3>安裝外掛</h3><p>Obsidian 設定 → 社群外掛 → 瀏覽，搜尋 <code>OD Sync</code> 安裝啟用。搶先版可用 BRAT 貼上 <code>nxrk1324/obsidian-gdrive-sync</code>。</p></div>
       <div class="step"><h3>登入你的雲端</h3><p>在外掛設定按 Sign in，瀏覽器輸入代碼同意授權，token 自動保存，不用貼任何金鑰。</p></div>
-      <div class="step"><h3>每台裝置重複一次</h3><p>手機與其他電腦裝同一外掛、登入同一帳號、指向同一個雲端資料夾，筆記庫自動對齊。</p></div>
+      <div class="step"><h3>每台裝置重複一次</h3><p>手機與其他電腦裝同一外掛、登入同一帳號，筆記自動對齊。共用群組見使用說明。</p></div>
     </div>
   </section>
 
   <div class="privacy" id="privacy">
     <div class="kicker">Privacy</div>
     <h2 class="sec">資料不經過我們</h2>
-    <p>OD Sync 沒有開發者伺服器。你的筆記只在你的裝置與你自己的 Google Drive / OneDrive 之間傳輸，登入憑證只存在本機。詳見 <a href="https://odsync.cnrstudio.cc/privacy.html">隱私政策</a> 與 <a href="https://odsync.cnrstudio.cc/terms.html">服務條款</a>。</p>
+    <p>OD Sync 沒有開發者伺服器。你的筆記只在你的裝置與你自己的 Google Drive 之間傳輸，登入憑證只存在本機。詳見 <a href="https://odsync.cnrstudio.cc/privacy.html">隱私政策</a> 與 <a href="https://odsync.cnrstudio.cc/terms.html">服務條款</a>。</p>
   </div>
 
   <footer>
     <div>© 2026 C&R Studio · cnrstudio.cc</div>
-    <div><a href="#product">產品</a><a href="#install">安裝</a><a href="https://odsync.cnrstudio.cc/privacy.html">隱私政策</a><a href="https://odsync.cnrstudio.cc/terms.html">條款</a></div>
+    <div><a href="#product">產品</a><a href="#install">安裝</a><a href="https://github.com/nxrk1324/obsidian-gdrive-sync/releases/tag/0.7.7">v0.7.7</a><a href="https://github.com/nxrk1324/obsidian-gdrive-sync/blob/main/docs/%E4%BD%BF%E7%94%A8%E8%AA%AA%E6%98%8E.md">使用說明</a><a href="https://odsync.cnrstudio.cc/privacy.html">隱私政策</a><a href="https://odsync.cnrstudio.cc/terms.html">條款</a></div>
   </footer>
 </div>
 </body>
